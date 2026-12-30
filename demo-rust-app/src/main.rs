@@ -1,5 +1,7 @@
 use actix_web::{web, App, HttpServer, HttpResponse};
 use actix_web_prom::PrometheusMetricsBuilder;
+use tracing::{info, warn, Level};
+use tracing_subscriber::FmtSubscriber;
 
 use prometheus::IntCounter;
 use std::sync::LazyLock;
@@ -34,6 +36,15 @@ async fn health() -> HttpResponse {
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
+    //initializing login
+    let subscriber = FmtSubscriber::builder()
+        .with_max_level(Level::INFO)
+        .finish();
+
+    tracing::subscriber::set_global_default(subscriber).expect("Unable to set the global default.");
+
+    info!("Starting the rust app");
+    warn!("here is a warning");
 
     let prometheus = PrometheusMetricsBuilder::new("rust_app")
         .endpoint("/metrics")
